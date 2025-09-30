@@ -1,0 +1,44 @@
+{
+	# Global Caddy settings
+	order php_server before respond
+	auto_https disable_redirects
+	admin off
+	log {
+		output stderr
+		# level DEBUG
+		level INFO
+	}
+
+	# Global FrankenPHP settings
+	frankenphp {
+		# thread for php
+		num_threads 4
+
+		# override php.ini settings
+		php_ini {
+			opcache.enable 1
+			opcache.memory_consumption 128
+			opcache.max_accelerated_files 10000
+			opcache.validate_timestamps 1
+		}
+
+		# work script
+		worker {
+			file public/index.php
+			num 2
+			watch public
+		}
+	}
+}
+
+# My localhost website
+localhost {
+	root * public
+	file_server
+
+	encode zstd br gzip
+
+	php_server {
+		root public
+	}
+}
